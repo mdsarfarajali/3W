@@ -38,6 +38,11 @@ router.post('/signup', async (req, res) => {
       },
     });
   } catch (err) {
+    // Mongoose validation errors → 400
+    if (err.name === 'ValidationError') {
+      const messages = Object.values(err.errors).map((e) => e.message);
+      return res.status(400).json({ message: messages[0] });
+    }
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });

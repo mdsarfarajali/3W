@@ -41,6 +41,15 @@ const userSchema = new mongoose.Schema(
       maxlength: 160,
       default: '',
     },
+    // Follow system — stores usernames of followers/following
+    followers: {
+      type: [String],
+      default: [],
+    },
+    following: {
+      type: [String],
+      default: [],
+    },
   },
   { timestamps: true }
 );

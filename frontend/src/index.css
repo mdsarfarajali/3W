@@ -73,8 +73,8 @@ body {
 /* ── Glass card utility ──────────────────────────────────────────────────── */
 .glass-card {
   background: rgba(26, 26, 46, 0.85);
-  backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(102, 126, 234, 0.15);
   border-radius: 16px;
 }
@@ -99,11 +99,13 @@ img {
 
 /* Drawer backdrop blur */
 .MuiDrawer-root .MuiBackdrop-root {
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
 /* Dialog backdrop */
 .MuiDialog-root .MuiBackdrop-root {
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   background: rgba(0, 0, 0, 0.65);
 }

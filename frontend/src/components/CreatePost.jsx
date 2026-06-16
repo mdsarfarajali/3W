@@ -54,9 +54,7 @@ export default function CreatePost({ onPostCreated }) {
       if (text.trim()) formData.append('text', text.trim());
       if (image)        formData.append('image', image);
 
-      const { data } = await api.post('/posts', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      const { data } = await api.post('/posts', formData);
 
       toast.success('Post shared! 🎉');
       setText('');

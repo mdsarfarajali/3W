@@ -1,9 +1,10 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AppBar, Toolbar, Typography, IconButton, Avatar, Button,
   Box, InputBase, Menu, MenuItem, Divider
 } from '@mui/material';
-import { Search, Notifications, LogoutRounded } from '@mui/icons-material';
+import { Search, Notifications, LogoutRounded, Person } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import AuthModal from './AuthModal';
 import toast from 'react-hot-toast';
@@ -14,11 +15,17 @@ import toast from 'react-hot-toast';
  */
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [authOpen, setAuthOpen]   = useState(false);
   const [anchorEl, setAnchorEl]   = useState(null);
 
   const handleAvatarClick = (e) => setAnchorEl(e.currentTarget);
   const handleMenuClose   = () => setAnchorEl(null);
+
+  const handleProfile = () => {
+    handleMenuClose();
+    navigate(`/profile/${user.username}`);
+  };
 
   const handleLogout = () => {
     handleMenuClose();
@@ -41,8 +48,12 @@ export default function Navbar() {
         }}
       >
         <Toolbar sx={{ gap: 2, px: { xs: 2, sm: 3 } }}>
-          {/* Logo */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2 }}>
+          {/* Logo — click to go home */}
+          <Box
+            onClick={() => navigate('/')}
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2, cursor: 'pointer',
+                  '&:hover': { opacity: 0.85 }, transition: 'opacity 0.2s' }}
+          >
             <Box
               sx={{
                 width: 36, height: 36, borderRadius: '10px',
@@ -115,13 +126,15 @@ export default function Navbar() {
                   anchorEl={anchorEl}
                   open={Boolean(anchorEl)}
                   onClose={handleMenuClose}
-                  PaperProps={{
-                    sx: {
-                      background: '#1a1a2e',
-                      border: '1px solid rgba(102,126,234,0.2)',
-                      borderRadius: 2,
-                      minWidth: 180,
-                      mt: 1,
+                  slotProps={{
+                    paper: {
+                      sx: {
+                        background: '#1a1a2e',
+                        border: '1px solid rgba(102,126,234,0.2)',
+                        borderRadius: 2,
+                        minWidth: 200,
+                        mt: 1,
+                      },
                     },
                   }}
                 >
@@ -135,9 +148,19 @@ export default function Navbar() {
                   </Box>
                   <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
                   <MenuItem
+                    onClick={handleProfile}
+                    sx={{
+                      color: 'rgba(255,255,255,0.8)', gap: 1.5,
+                      '&:hover': { background: 'rgba(102,126,234,0.1)' },
+                    }}
+                  >
+                    <Person fontSize="small" sx={{ color: '#667eea' }} /> My Profile
+                  </MenuItem>
+                  <Divider sx={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+                  <MenuItem
                     onClick={handleLogout}
                     sx={{
-                      color: '#ff6b9d', gap: 1.5, mt: 0.5,
+                      color: '#ff6b9d', gap: 1.5,
                       '&:hover': { background: 'rgba(255,107,157,0.1)' },
                     }}
                   >

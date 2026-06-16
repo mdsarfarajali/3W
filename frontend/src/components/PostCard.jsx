@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Card, CardContent, CardMedia, Box, Avatar, Typography,
   IconButton, Divider, Tooltip, Chip
@@ -35,9 +36,41 @@ export default function PostCard({ post: initialPost }) {
   const [commentOpen, setCommentOpen] = useState(false);
   const [authOpen, setAuthOpen]     = useState(false);
 
+  // Follow state — initialise from current user's following list if available
+  const [following, setFollowing]   = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
+
+  // Sync follow state when user changes (e.g. after login)
+  useState(() => {
+    // We don't have a global following list, so default false;
+    // the button will be accurate after first click
+    setFollowing(false);
+  });
+
   const isLiked = user ? post.likes?.includes(user.username) : false;
   const likesCount    = post.likes?.length || post.likesCount || 0;
   const commentsCount = post.comments?.length || post.commentsCount || 0;
+
+  // ── Follow toggle ───────────────────────────────────────────────────────────
+  const handleFollow = async () => {
+    if (!user) { setAuthOpen(true); return; }
+    if (followLoading) return;
+
+    const wasFollowing = following;
+    setFollowing(!wasFollowing); // optimistic
+    setFollowLoading(true);
+
+    try {
+      const { data } = await api.put(`/users/${post.author.username}/follow`);
+      setFollowing(data.following);
+      toast.success(data.following ? `Following @${post.author.username}` : `Unfollowed @${post.author.username}`);
+    } catch (err) {
+      setFollowing(wasFollowing); // rollback
+      toast.error(err.response?.data?.message || 'Failed to update follow');
+    } finally {
+      setFollowLoading(false);
+    }
+  };
 
   // ── Like toggle ────────────────────────────────────────────────────────────
   const handleLike = async () => {
@@ -84,6 +117,8 @@ export default function PostCard({ post: initialPost }) {
   };
 
   const authorInitials = post.author?.username?.slice(0, 2).toUpperCase() || '?';
+  const navigate = useNavigate();
+  const goToProfile = () => navigate(`/profile/${post.author?.username}`);
 
   return (
     <>
@@ -106,18 +141,26 @@ export default function PostCard({ post: initialPost }) {
           {/* ── Author row ── */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
             <Avatar
+              onClick={goToProfile}
               sx={{
                 width: 44, height: 44,
                 background: post.author?.avatarColor || '#667eea',
                 fontWeight: 700, fontSize: '0.9rem',
                 border: '2px solid rgba(102,126,234,0.35)',
+                cursor: 'pointer',
+                '&:hover': { opacity: 0.85, transform: 'scale(1.05)' },
+                transition: 'all 0.2s',
               }}
             >
               {authorInitials}
             </Avatar>
 
             <Box sx={{ flex: 1 }}>
-              <Typography variant="subtitle2" fontWeight={700} color="white" lineHeight={1.2}>
+              <Typography
+                variant="subtitle2" fontWeight={700} color="white"
+                onClick={goToProfile}
+                sx={{ lineHeight: 1.2, cursor: 'pointer', '&:hover': { color: '#a78bfa' }, transition: 'color 0.2s' }}
+              >
                 {post.author?.username}
               </Typography>
               <Typography variant="caption" color="text.secondary">
@@ -128,13 +171,18 @@ export default function PostCard({ post: initialPost }) {
             {/* Follow chip (visual only — not in scope) */}
             {user && user.username !== post.author?.username && (
               <Chip
-                label="Follow"
+                label={followLoading ? '...' : following ? 'Following' : 'Follow'}
                 size="small"
+                onClick={handleFollow}
                 sx={{
-                  background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                  background: following
+                    ? 'rgba(102,126,234,0.15)'
+                    : 'linear-gradient(135deg, #667eea, #764ba2)',
+                  border: following ? '1px solid rgba(102,126,234,0.4)' : 'none',
                   color: 'white', fontWeight: 700, fontSize: '0.72rem',
                   height: 26, cursor: 'pointer',
                   '&:hover': { opacity: 0.85 },
+                  transition: 'all 0.2s',
                 }}
               />
             )}

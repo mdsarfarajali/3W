@@ -72,10 +72,25 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Helper: wrap multer middleware in a promise so errors don't crash the server
+const runUpload = (req, res) =>
+  new Promise((resolve, reject) => {
+    upload.single('image')(req, res, (err) => {
+      if (err) reject(err);
+      else resolve();
+    });
+  });
+
 // ─── POST /api/posts ───────────────────────────────────────────────────────────
 // Protected — requires JWT. Accepts multipart/form-data for image uploads.
-router.post('/', protect, upload.single('image'), async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
+    // Only run upload middleware if the request contains a file
+    const contentType = req.headers['content-type'] || '';
+    if (contentType.includes('multipart/form-data')) {
+      await runUpload(req, res);
+    }
+
     const { text } = req.body;
     const imageUrl = req.file ? req.file.path : '';
 
@@ -94,13 +109,17 @@ router.post('/', protect, upload.single('image'), async (req, res) => {
       image: imageUrl,
     });
 
-    // Return with computed counts for consistent frontend shape
     const postObj = post.toObject();
     postObj.likesCount    = 0;
     postObj.commentsCount = 0;
 
     res.status(201).json(postObj);
   } catch (err) {
+    console.error('Create post error:', err.message);
+    // Cloudinary or upload error — return friendly message
+    if (err.message?.includes('cloud') || err.http_code) {
+      return res.status(500).json({ message: 'Image upload failed. Check Cloudinary credentials.' });
+    }
     res.status(500).json({ message: 'Server error', error: err.message });
   }
 });

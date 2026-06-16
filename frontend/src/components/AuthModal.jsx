@@ -54,12 +54,14 @@ export default function AuthModal({ open, onClose }) {
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{
-        sx: {
-          background: 'linear-gradient(145deg, #1a1a2e, #16213e)',
-          border: '1px solid rgba(102,126,234,0.25)',
-          borderRadius: 3,
-          boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+      slotProps={{
+        paper: {
+          sx: {
+            background: 'linear-gradient(145deg, #1a1a2e, #16213e)',
+            border: '1px solid rgba(102,126,234,0.25)',
+            borderRadius: 3,
+            boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+          },
         },
       }}
     >
@@ -102,7 +104,7 @@ export default function AuthModal({ open, onClose }) {
               onChange={handleChange}
               required
               fullWidth
-              inputProps={{ minLength: 3, maxLength: 20 }}
+              slotProps={{ htmlInput: { minLength: 3, maxLength: 20 } }}
               sx={fieldSx}
             />
           )}
@@ -124,16 +126,18 @@ export default function AuthModal({ open, onClose }) {
             onChange={handleChange}
             required
             fullWidth
-            inputProps={{ minLength: 6 }}
             sx={fieldSx}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={() => setShow((s) => !s)} edge="end" sx={{ color: 'rgba(255,255,255,0.4)' }}>
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
+            slotProps={{
+              htmlInput: { minLength: 6 },
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => setShow((s) => !s)} edge="end" sx={{ color: 'rgba(255,255,255,0.4)' }}>
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
             }}
           />
 
